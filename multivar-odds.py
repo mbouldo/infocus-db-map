@@ -9,7 +9,7 @@ from matplotlib.ticker import ScalarFormatter
 
 MODEL_PARAMS = {
     "Household Income",
-    "Racial Segregation",
+    "Racial Economic Segregation",
     "Cancer_Prevalence",
     "Medicaid Enrollment",
     "Uninsured",
@@ -18,7 +18,7 @@ MODEL_PARAMS = {
 
 VARTYPES = {
     "Household Income": "quartile",
-    "Racial Segregation": "hard_coded",
+    "Racial Economic Segregation": "hard_coded",
     "Cancer_Prevalence": "median",
     "Medicaid Enrollment": "median",
     "Uninsured": "median",
@@ -32,9 +32,9 @@ VARGROUPS = {
     "median": ["M1", "M2"]
 }
 
-OUTCOME_VAR = "Met_Breast_Screen"
+OUTCOME_VAR = "Met_Colon_Screen"
 
-df = pd.read_json("grouped_us_tract.jsonl", lines=True)
+df = pd.read_json("grouped_us_tract_rec.jsonl", lines=True)
 
 # Binary outcome: M2 vs. M1
 outcome_col = f"{OUTCOME_VAR}:group_assigned"
@@ -154,3 +154,48 @@ ax.xaxis.set_minor_formatter(ScalarFormatter())
 plt.tight_layout()
 plt.savefig("adjusted_logistic_forest_plot.png", dpi=300)
 plt.show()
+
+# Descriptive statistics
+
+print("\n--- Sample Characteristics ---")
+
+print(f"Total census tracts: {len(df):,}")
+print(f"Included in regression: {len(model_data):,}")
+print(f"Excluded due to missing data: {len(df) - len(model_data):,}")
+
+print("\n--- Outcome Distribution ---")
+
+print(
+    df[outcome_col]
+    .value_counts(dropna=False)
+    .to_frame("Count")
+    .assign(Percentage=lambda x: (x["Count"] / len(df) * 100).round(2))
+)
+
+print("\n--- Predictor Distributions ---")
+
+for var in MODEL_PARAMS:
+    col = f"{var}:group_assigned"
+
+    counts = df[col].value_counts().sort_index()
+
+    stats = pd.DataFrame({
+        "Count": counts,
+        "Percentage": (counts / len(df) * 100).round(2)
+    })
+
+    print(f"\n{var}")
+    print(stats.to_string())
+
+print("\n--- Complete Case Outcome Distribution ---")
+
+print(
+    model_data["outcome"]
+    .value_counts()
+    .to_frame("Count")
+    .assign(
+        Percentage=lambda x: (
+            x["Count"] / len(model_data) * 100
+        ).round(2)
+    )
+)

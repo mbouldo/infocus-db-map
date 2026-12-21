@@ -1,7 +1,7 @@
 import pandas as pd
 import numpy as np
 
-main_seg_var = "Racial Segregation"
+main_seg_var = "Racial Economic Segregation"
 SEG_CUTOFFS = [-0.5,-0.25,0.25,0.5]
 main_outcome_var = "Met_Colon_Screen"
 
@@ -9,7 +9,7 @@ main_outcome_var = "Met_Colon_Screen"
 
 VARTYPES = {
     "Household Income": "quartile",
-    "Racial Segregation": "hard_coded",
+    "Racial Economic Segregation": "hard_coded",
     "Cancer_Prevalence": "median",
     "Medicaid Enrollment": "median",
     "Uninsured": "median",
@@ -97,10 +97,10 @@ for var, group_type in VARTYPES.items():
         raise ValueError(f"Unknown group type: {group_type}")
 
 grouped.to_json(
-    "grouped_us_tract.jsonl",
+    "grouped_us_tract_rec.jsonl",
     orient="records",
     lines=True
 )
 
-print(f"Created grouped_us_tract.jsonl with {len(grouped)} rows.")
+print(f"Created grouped_us_tract_rec.jsonl with {len(grouped)} rows.")
 print(grouped.head())
