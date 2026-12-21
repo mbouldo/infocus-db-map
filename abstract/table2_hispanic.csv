@@ -1,0 +1,13 @@
+﻿Characteristic,ICE < -0.5,Balanced,p (Balanced vs. ICE < -0.5),ICE >= 0.5,p (ICE >= 0.5 vs. ICE < -0.5),Dataset median
+"Tracts, n",289,66,,367,,"2,243"
+Met colorectal screen,57.6%,64.2%,†,70.0%,†,64.5%
+Met breast screen,75.8%,78.2%,†,80.8%,†,79.0%
+Recent checkup,77.6%,78.4%,†,77.5%,0.833,78.3%
+College degree,15.4%,40.5%,†,59.0%,†,34.8%
+Household income,"$48,138","$84,070",†,"$125,492",†,"$82,676"
+Below poverty,23.9%,9.4%,†,3.6%,†,10.1%
+Uninsured,8.7%,4.7%,†,2.1%,†,5.2%
+Medicaid enrollment,57.2%,31.9%,†,13.9%,†,33.6%
+Unemployment,10.8%,8.2%,†,5.1%,†,7.2%
+Lack English prof.,21.4%,8.7%,†,2.9%,†,8.8%
+Age 65+,12.1%,16.9%,†,18.9%,†,15.9%

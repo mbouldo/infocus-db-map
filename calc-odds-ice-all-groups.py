@@ -10,7 +10,7 @@ NYC_PREFIXES = ("36005", "36047", "36061", "36081", "36085")
 GROUPS = ["Black", "Hispanic", "Asian"]
 
 ICE_CUTOFF = 0.5        # compare tracts with ICE < 0.5  vs  ICE > 0.5
-SCREEN_MEDIAN = 0.651   # 65.1% of adults met colorectal screening
+SCREEN_MEDIAN = 0.791   # 65.1% of adults met colorectal screening
 
 # ---- load ----
 rows = []
@@ -26,7 +26,7 @@ with open(PATH, "r") as file:
             "GEOID": geoid,
             "White": row.get("White"),
             **{g: row.get(g) for g in GROUPS},
-            "Met_Colon_Screen": row.get("Met_Colon_Screen"),
+            "Met_Colon_Screen": row.get("Met_Breast_Screen"),
         })
 
 df = pd.DataFrame(rows).dropna()
@@ -99,8 +99,8 @@ for ax, g in zip(axes, GROUPS):
     ax.set_title(f"ICE White vs {g}")
 
 axes[0].set_ylim(0, 140)   # headroom so the labels don't overlap
-axes[0].set_ylabel(f"% of tracts above the median\n(> {SCREEN_MEDIAN:.1%} met colorectal screening)")
-fig.suptitle("Colorectal screening above the median, by ICE group, NYC census tracts", fontsize=13)
+axes[0].set_ylabel(f"% of tracts above the median\n(> {SCREEN_MEDIAN:.1%} met breast screening)")
+fig.suptitle("Breast screening above the median, by ICE group, NYC census tracts", fontsize=13)
 plt.tight_layout()
 plt.savefig("ice_colon_odds_all.png", dpi=150)
 plt.show()  
