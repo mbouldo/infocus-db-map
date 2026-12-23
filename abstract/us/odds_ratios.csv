@@ -1,0 +1,7 @@
+Outcome,Comparison,"Balanced, %","ICE < -0.5, %","ICE < -0.5, OR (95% CI)","ICE >= 0.5, %","ICE >= 0.5, OR (95% CI)"
+Met colorectal screen,White vs. Black,17.4%,34.7%,2.53 (2.17 to 2.96),69.4%,10.81 (9.37 to 12.47)
+Met colorectal screen,White vs. Hispanic,17.4%,0.6%,0.03 (0.02 to 0.04),72.8%,12.75 (11.05 to 14.71)
+Met colorectal screen,White vs. Asian,17.4%,7.4%,0.38 (0.25 to 0.57),68.3%,10.25 (8.89 to 11.82)
+Met breast screen,White vs. Black,44.1%,68.2%,2.72 (2.39 to 3.09),54.7%,1.53 (1.37 to 1.70)
+Met breast screen,White vs. Hispanic,44.1%,13.1%,0.19 (0.17 to 0.22),56.3%,1.63 (1.46 to 1.82)
+Met breast screen,White vs. Asian,44.1%,55.0%,1.55 (1.23 to 1.94),53.3%,1.44 (1.30 to 1.61)

@@ -6,7 +6,7 @@ import pandas as pd
 from scipy.stats import mannwhitneyu
 
 PATH = "us-data/us_data.jsonl"
-NYC_ONLY = True
+NYC_ONLY = False
 NYC_COUNTIES = ["36005", "36047", "36061", "36081", "36085"]
 GROUPS = ["Black", "Hispanic", "Asian"]
 RACES = ["White", "Black", "Hispanic", "Asian"]
@@ -15,7 +15,7 @@ RACES = ["White", "Black", "Hispanic", "Asian"]
 BARS = {
     "ICE < -0.5": "#58799b",
     "Balanced": "#f2f4f6",
-    "ICE >= 0.5": "#9ab3cc",
+    "ICE >= 0.5": "#e2933a",
 }
 
 # Dataset median line: 4 points on, 2 points off
@@ -47,8 +47,8 @@ def draw_bracket(ax, x1, x2, y, tick, text):
 
 # Load tracts, dropping any with no population or missing race data
 df = pd.read_json(PATH, lines=True, dtype={"GEOID": str})
-if NYC_ONLY:
-    df = df[df["GEOID"].str[:5].isin(NYC_COUNTIES)]
+# if NYC_ONLY:
+#     df = df[df["GEOID"].str[:5].isin(NYC_COUNTIES)]
 df = df[df["Total"] > 0].dropna(subset=RACES)
 
 # Turn shares into percents
@@ -120,4 +120,4 @@ fig.legend(handles, [*BARS, "Dataset median"], loc="upper center", ncol=4, fonts
 
 fig.tight_layout(rect=(0, 0, 1, 0.93))
 os.makedirs("abstract", exist_ok=True)
-fig.savefig("abstract/differences_by_stat_2.png", dpi=300)
+fig.savefig("abstract/us/differences_by_stat_2.png", dpi=300)

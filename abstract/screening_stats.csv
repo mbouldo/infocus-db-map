@@ -1,0 +1,15 @@
+Outcome,Tract group,"Tracts, n",Median % (95% CI),"Difference, points (95% CI)",Odds ratio (95% CI),p
+Met colorectal screen,Balanced (reference),66,64.2 (62.2 to 65.2),0,1.00,
+Met colorectal screen,"White vs. Black, ICE < -0.5",315,68.3 (67.4 to 69.0),+4.1 (+2.9 to +6.2),3.99 (2.30 to 6.91),<0.001
+Met colorectal screen,"White vs. Black, ICE >= 0.5",522,69.0 (68.7 to 69.6),+4.8 (+3.7 to +6.9),6.18 (3.61 to 10.57),<0.001
+Met colorectal screen,"White vs. Hispanic, ICE < -0.5",287,57.6 (57.0 to 58.1),-6.6 (-7.8 to -4.6),0.07 (0.04 to 0.15),<0.001
+Met colorectal screen,"White vs. Hispanic, ICE >= 0.5",361,70.0 (69.2 to 70.8),+5.8 (+4.5 to +7.9),6.95 (3.96 to 12.19),<0.001
+Met colorectal screen,"White vs. Asian, ICE < -0.5",68,56.5 (54.6 to 57.8),-7.7 (-9.7 to -5.2),0.04 (0.01 to 0.18),<0.001
+Met colorectal screen,"White vs. Asian, ICE >= 0.5",385,69.9 (69.2 to 70.6),+5.7 (+4.5 to +7.8),6.56 (3.76 to 11.43),<0.001
+Met breast screen,Balanced (reference),66,78.2 (77.3 to 79.0),0,1.00,
+Met breast screen,"White vs. Black, ICE < -0.5",315,82.7 (82.4 to 83.1),+4.5 (+3.7 to +5.5),8.11 (4.55 to 14.46),<0.001
+Met breast screen,"White vs. Black, ICE >= 0.5",522,80.4 (79.9 to 80.7),+2.2 (+1.2 to +3.0),2.82 (1.66 to 4.78),<0.001
+Met breast screen,"White vs. Hispanic, ICE < -0.5",287,75.8 (75.4 to 76.1),-2.5 (-3.3 to -1.5),0.24 (0.13 to 0.44),<0.001
+Met breast screen,"White vs. Hispanic, ICE >= 0.5",361,80.8 (80.2 to 81.3),+2.5 (+1.5 to +3.6),3.06 (1.78 to 5.26),<0.001
+Met breast screen,"White vs. Asian, ICE < -0.5",68,75.0 (74.1 to 75.8),-3.3 (-4.5 to -2.0),0.10 (0.03 to 0.32),<0.001
+Met breast screen,"White vs. Asian, ICE >= 0.5",385,80.6 (80.1 to 81.2),+2.3 (+1.5 to +3.5),3.07 (1.79 to 5.27),<0.001

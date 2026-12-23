@@ -6,7 +6,7 @@ import pandas as pd
 from scipy.stats import mannwhitneyu
 
 PATH = "us-data/us_data.jsonl"
-NYC_ONLY = True
+NYC_ONLY = False
 NYC_COUNTIES = ["36005", "36047", "36061", "36081", "36085"]
 GROUPS = ["Black", "Hispanic", "Asian"]
 RACES = ["White", "Black", "Hispanic", "Asian"]
@@ -46,9 +46,11 @@ def format_value(value, kind):
     return f"{value:.1f}%"
 
 
-def p_value(a, b):
+def with_p_value(a, b, kind):
+    """Median of a, followed by a dagger if it differs from b (p < 0.05) or the p value if not."""
     p = mannwhitneyu(a.dropna(), b.dropna()).pvalue
-    return "†" if p < 0.05 else f"{p:.3f}"
+    mark = "†" if p < 0.05 else f" ({p:.2f})"
+    return format_value(a.median(), kind) + mark
 
 
 # Load tracts, dropping any with no population or missing race data
@@ -75,6 +77,15 @@ fig, axes = plt.subplots(3, 1, figsize=(6.5, 8))
 
 os.makedirs("abstract", exist_ok=True)
 
+# Table: one list per row. Each cell is a median across tracts
+header = ["Characteristic", "Dataset median", "Balanced"]
+counts = ["Number of tracts (n)", f"{len(df):,}", f"{balanced.sum():,}"]
+stat_rows = []
+for column, label, kind in KEY_STATS:
+    dataset_median = format_value(df[column].median(), kind)
+    balanced_median = format_value(df[balanced][column].median(), kind)
+    stat_rows.append([label, dataset_median, balanced_median])
+
 for number, group in enumerate(GROUPS):
     # ICE = White share - group share
     ice = (df["White"] - df[group]).round(6)
@@ -85,35 +96,13 @@ for number, group in enumerate(GROUPS):
         "Dataset median": df,
     }
 
-    # Table: medians across tracts, with p values against ICE < -0.5 (Mann-Whitney U)
-    # Dagger = p < 0.05
-    low, high = columns["ICE < -0.5"], columns["ICE >= 0.5"]
-    middle = columns["Balanced"]
-    rows = [["Tracts, n", f"{len(low):,}", f"{len(middle):,}", "", f"{len(high):,}", "", f"{len(df):,}"]]
-    for column, label, kind in KEY_STATS:
-        rows.append([
-            label,
-            format_value(low[column].median(), kind),
-            format_value(middle[column].median(), kind),
-            p_value(low[column], middle[column]),
-            format_value(high[column].median(), kind),
-            p_value(low[column], high[column]),
-            format_value(df[column].median(), kind),
-        ])
-    table = pd.DataFrame(rows, columns=[
-        "Characteristic",
-        "ICE < -0.5",
-        "Balanced",
-        "p (Balanced vs. ICE < -0.5)",
-        "ICE >= 0.5",
-        "p (ICE >= 0.5 vs. ICE < -0.5)",
-        "Dataset median",
-    ])
-    print(f"Table {number + 1}. Tract characteristics, White vs. {group}")
-    print(table.to_string(index=False))
-    print()
-    table.to_csv(f"abstract/table{number + 1}_{group.lower()}.csv", index=False,
-                 encoding="utf-8-sig")  # so Excel shows the dagger correctly
+    # Table: two more columns for this group (p values are Mann-Whitney U)
+    low, middle, high = columns["ICE < -0.5"], columns["Balanced"], columns["ICE >= 0.5"]
+    header += ["< -0.5", ">= 0.5"]
+    counts += [f"{len(low):,}", f"{len(high):,}"]
+    for row, (column, label, kind) in zip(stat_rows, KEY_STATS):
+        row.append(with_p_value(low[column], middle[column], kind))  # < -0.5 vs. Balanced
+        row.append(with_p_value(high[column], low[column], kind))    # >= 0.5 vs. < -0.5
 
     # Figure: percents use the left axis, income uses the right axis
     percent_ax = axes[number]
@@ -136,6 +125,11 @@ for number, group in enumerate(GROUPS):
     for ax in [percent_ax, dollar_ax]:
         ax.tick_params(labelsize=8)
         ax.spines["top"].set_visible(False)
+
+# Save as Excel, not CSV: spreadsheet programs turn 64.2% in a CSV into 64.20%
+table = pd.DataFrame([header, counts] + stat_rows)
+print(table.to_string(index=False, header=False))
+table.to_excel("abstract/us/table1.xlsx", index=False, header=False)
 
 # Legend
 handles = [plt.Rectangle((0, 0), 1, 1, facecolor=color, edgecolor="black", linewidth=0.5)

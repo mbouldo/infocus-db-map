@@ -3,11 +3,10 @@ from itertools import combinations
 
 import matplotlib.pyplot as plt
 import pandas as pd
-from scipy.stats import fisher_exact
 from scipy.stats.contingency import odds_ratio
 
 PATH = "us-data/us_data.jsonl"
-NYC_ONLY = True
+NYC_ONLY = False
 NYC_COUNTIES = ["36005", "36047", "36061", "36081", "36085"]
 GROUPS = ["Black", "Hispanic", "Asian"]
 RACES = ["White", "Black", "Hispanic", "Asian"]
@@ -45,51 +44,51 @@ for column, outcome in OUTCOMES.items():
             "ICE >= 0.5": df[ice >= 0.5][column].dropna(),
         }
 
-        # Tracts above the dataset median, and tracts at or below it
+        # Tracts at or above the dataset median, and tracts below it
         counts = {}
         for name, values in tracts.items():
-            above = int((values > dataset_median).sum())
+            above = int((values >= dataset_median).sum())
             counts[name] = [above, len(values) - above]
 
-        for name, (above, not_above) in counts.items():
+        # One table row per comparison, with the reference group first
+        above, below = counts[REFERENCE]
+        row = {
+            "Outcome": outcome,
+            "Comparison": f"White vs. {group}",
+            f"{REFERENCE}, %": f"{100 * above / (above + below):.1f}%",
+        }
+        for name, (above, below) in counts.items():
             if name == REFERENCE:
-                or_text, p_text = "1.00 (reference)", ""
-            else:
-                two_by_two = [counts[name], counts[REFERENCE]]
-                result = odds_ratio(two_by_two, kind="sample")
-                ci = result.confidence_interval(0.95)
-                or_text = f"{result.statistic:.2f} ({ci.low:.2f} to {ci.high:.2f})"
-                points.append([outcome, group, name, result.statistic, ci.low, ci.high])
-                p = fisher_exact(two_by_two).pvalue
-                p_text = "<0.001" if p < 0.001 else f"{p:.3f}"
+                continue
+            result = odds_ratio([counts[name], counts[REFERENCE]], kind="sample")
+            ci = result.confidence_interval(0.95)
+            points.append([outcome, group, name, result.statistic, ci.low, ci.high])
+            row[f"{name}, %"] = f"{100 * above / (above + below):.1f}%"
+            row[f"{name}, OR (95% CI)"] = f"{result.statistic:.2f} ({ci.low:.2f} to {ci.high:.2f})"
+        rows.append(row)
 
-            n = above + not_above
-            rows.append([outcome, f"White vs. {group}", name, n,
-                         f"{above} ({100 * above / n:.1f}%)", or_text, p_text])
-
-table = pd.DataFrame(rows, columns=[
-    "Outcome", "Comparison", "Tract group", "Tracts, n",
-    "Above median, n (%)", "Odds ratio (95% CI)", "p",
-])
+# % = share of tracts at or above the dataset median
+table = pd.DataFrame(rows)
 print()
 print(table.to_string(index=False))
 
 os.makedirs("abstract", exist_ok=True)
-table.to_csv("abstract/odds_ratios.csv", index=False)
+table.to_csv("abstract/us/odds_ratios.csv", index=False)
+table.to_excel("abstract/us/odds_ratios.xlsx", index=False)
 
 # Graph: one panel per outcome, one dot per odds ratio with its 95% CI
 names = [name for name in COLORS if name != REFERENCE]
 fig, axes = plt.subplots(1, 2, figsize=(6.5, 3), sharex=True, sharey=True)
 
-for ax, outcome in zip(axes, OUTCOMES.values()):
+for ax, (column, outcome) in zip(axes, OUTCOMES.items()):
     ax.axvline(1, color="#555555", linestyle=(0, (4, 2)), linewidth=0.8)
     for point_outcome, group, name, ratio, low, high in points:
         if point_outcome == outcome:
             y = GROUPS.index(group) + [-0.15, 0.15][names.index(name)]
             ax.plot([low, high], [y, y], color="black", linewidth=0.8, zorder=2)
             ax.scatter(ratio, y, s=28, color=COLORS[name], edgecolor="black", linewidth=0.6, zorder=3)
-    ax.set_title(outcome, fontsize=8)
-    ax.set_xlabel("Odds ratio (95% CI), log scale", fontsize=7)
+    ax.set_title(f"{outcome} (median = {df[column].median():.1f}%)", fontsize=8)
+    ax.set_xlabel("Odds ratio for screening at or above\nthe median (95% CI), log scale", fontsize=7)
     ax.set_yticks(range(len(GROUPS)), [f"White vs.\n{group}" for group in GROUPS])
     ax.tick_params(labelsize=7)
     ax.spines[["top", "right"]].set_visible(False)
@@ -110,4 +109,4 @@ fig.legend(handles, [*names, f"{REFERENCE} (reference)"], loc="upper center", nc
            fontsize=8, frameon=False)
 
 fig.tight_layout(rect=(0, 0, 1, 0.91))
-fig.savefig("abstract/odds_ratios.png", dpi=300)
+fig.savefig("abstract/us/odds_ratios.png", dpi=300)

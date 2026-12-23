@@ -9,7 +9,7 @@ NYC_ONLY = True
 NYC_COUNTIES = ["36005", "36047", "36061", "36081", "36085"]
 GROUPS = ["Black", "Hispanic", "Asian"]
 RACES = ["White", "Black", "Hispanic", "Asian"]
-BARS = {"ICE < -0.5": "#58799b", "Balanced": "#f2f4f6", "ICE >= 0.5": "#9ab3cc"}
+BARS = {"ICE < -0.5": "#58799b", "Balanced": "#b3b3b3", "ICE >= 0.5": "#e2933a"}
 
 # Column in the data, label in the table, how it is stored
 # percent = 0 to 100, share = 0 to 1
